@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cryptography Explorer - ECDSA & Ed25519 Interactive Tutorial</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔐 Cryptography Explorer</h1>
+            <p>An Interactive Guide to ECDSA and Ed25519 Key Generation</p>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="nav-tabs">
+            <button class="nav-tab active" data-section="intro">Introduction</button>
+            <button class="nav-tab" data-section="ecdsa">ECDSA Tutorial</button>
+            <button class="nav-tab" data-section="ed25519">Ed25519 Tutorial</button>
+            <button class="nav-tab" data-section="comparison">Comparison & Benchmarks</button>
+        </nav>
+
+        <!-- Introduction Section -->
+        <section id="intro" class="section active">
+            <h2>Welcome to Cryptography Explorer!</h2>
+            
+            <div class="info-box">
+                <h4>📚 What You'll Learn</h4>
+                <p>This interactive tutorial will help you understand two of the most important digital signature algorithms used in modern cryptography:</p>
+                <ul style="margin-left: 20px; margin-top: 10px;">
+                    <li><strong>ECDSA</strong> (Elliptic Curve Digital Signature Algorithm) - Used in Bitcoin, Ethereum, and TLS</li>
+                    <li><strong>Ed25519</strong> - A modern alternative used in SSH, Signal Protocol, and many cryptocurrencies</li>
+                </ul>
+            </div>
+
+            <h3>Why Elliptic Curve Cryptography?</h3>
+            <p>Elliptic Curve Cryptography (ECC) offers the same security as traditional RSA but with much smaller key sizes. For example:</p>
+            
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Algorithm</th>
+                        <th>Key Size</th>
+                        <th>Security Level</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>RSA-2048</td>
+                        <td>2048 bits</td>
+                        <td>~112 bits</td>
+                    </tr>
+                    <tr>
+                        <td>ECDSA P-256</td>
+                        <td>256 bits</td>
+                        <td>~128 bits</td>
+                    </tr>
+                    <tr>
+                        <td>Ed25519</td>
+                        <td>256 bits</td>
+                        <td>~128 bits</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>How This Tutorial Works</h3>
+            <div class="step-card">
+                <h4><span class="step-number">1</span>Visual Learning</h4>
+                <p>See elliptic curves visualized and watch how points are added and multiplied on the curve.</p>
+            </div>
+            
+            <div class="step-card">
+                <h4><span class="step-number">2</span>Interactive Exploration</h4>
+                <p>Generate your own keys and see the mathematical operations happen step by step.</p>
+            </div>
+            
+            <div class="step-card">
+                <h4><span class="step-number">3</span>Performance Comparison</h4>
+                <p>Compare the speed and signature sizes of both algorithms with real benchmarks.</p>
+            </div>
+
+            <div class="info-box warning">
+                <h4>⚠️ Educational Purpose Only</h4>
+                <p>This tutorial uses simplified curves and implementations for educational purposes. <strong>Never use these implementations in production systems.</strong> Always use well-audited cryptographic libraries.</p>
+            </div>
+
+            <button class="btn" onclick="document.querySelector('[data-section=\'ecdsa\']').click()">
+                Start Learning →
+            </button>
+        </section>
+
+        <!-- ECDSA Section -->
+        <section id="ecdsa" class="section">
+            <h2>ECDSA - Elliptic Curve Digital Signature Algorithm</h2>
+            
+            <div class="info-box">
+                <h4>📖 Overview</h4>
+                <p>ECDSA is a variant of the Digital Signature Algorithm (DSA) that uses elliptic curve cryptography. It was proposed in 1992 and has become one of the most widely used digital signature algorithms.</p>
+            </div>
+
+            <h3>Key Generation Process</h3>
+            <p>ECDSA key generation involves these steps:</p>
+            
+            <div class="progress-container">
+                <div class="progress-step active" id="ecdsa-step-1">1</div>
+                <div class="progress-step" id="ecdsa-step-2">2</div>
+                <div class="progress-step" id="ecdsa-step-3">3</div>
+            </div>
+
+            <div class="step-card">
+                <h4><span class="step-number">1</span>Choose Curve Parameters</h4>
+                <p>ECDSA operates on an elliptic curve defined by the equation: <strong>y² = x³ + ax + b (mod p)</strong></p>
+                <p>For this visualization, we use a small curve (p=97, a=2, b=2) to make the points visible. Real-world curves use much larger prime numbers (e.g., p ≈ 2²⁵⁶).</p>
+                
+                <div class="code-block">
+<span class="comment">// Standard curve parameters (secp256k1 used in Bitcoin)</span>
+<span class="keyword">const</span> p = <span class="number">0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2F</span>;
+<span class="keyword">const</span> a = <span class="number">0</span>;
+<span class="keyword">const</span> b = <span class="number">7</span>;
+<span class="keyword">const</span> G = { <span class="comment">// Generator point</span>
+    x: <span class="number">0x79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798</span>,
+    y: <span class="number">0x483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8</span>
+};
+                </div>
+            </div>
+
+            <div class="step-card">
+                <h4><span class="step-number">2</span>Generate Private Key</h4>
+                <p>The private key is a random integer <strong>d</strong> where 1 ≤ d < n (n is the order of the curve).</p>
+                
+                <div class="controls">
+                    <button class="btn" id="ecdsa-generate-key">🎲 Generate Private Key</button>
+                    <button class="btn btn-reset" id="ecdsa-reset">🔄 Reset</button>
+                </div>
+                
+                <div class="value-display">
+                    <div class="value-label">Private Key:</div>
+                    <div id="ecdsa-private-key">-</div>
+                </div>
+            </div>
+
+            <div class="step-card">
+                <h4><span class="step-number">3</span>Calculate Public Key</h4>
+                <p>The public key is calculated by scalar multiplication: <strong>Q = d × G</strong></p>
+                <p>This means adding the generator point G to itself d times on the elliptic curve.</p>
+                
+                <div class="controls">
+                    <button class="btn btn-secondary" id="ecdsa-calculate-pubkey" disabled>✨ Calculate Public Key</button>
+                    <button class="btn" id="ecdsa-animate" disabled>▶️ Animate Scalar Multiplication</button>
+                </div>
+                
+                <div class="value-display">
+                    <div class="value-label">Public Key (Q):</div>
+                    <div id="ecdsa-public-key">-</div>
+                </div>
+            </div>
+
+            <h3>Interactive Visualization</h3>
+            <p>Watch how scalar multiplication works on the elliptic curve. Each step adds the generator point G to the current result.</p>
+            
+            <div class="canvas-container">
+                <canvas id="ecdsa-curve-canvas"></canvas>
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #9b59b6;"></div>
+                        <span>Curve Points</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #3498db;"></div>
+                        <span>Intermediate Points</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #e74c3c;"></div>
+                        <span>Current Point</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-box success">
+                <h4>✅ Key Takeaways</h4>
+                <ul>
+                    <li>Private key is a random number</li>
+                    <li>Public key is derived through scalar multiplication (one-way function)</li>
+                    <li>It's computationally infeasible to derive the private key from the public key</li>
+                    <li>Real-world curves use much larger numbers for security</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Ed25519 Section -->
+        <section id="ed25519" class="section">
+            <h2>Ed25519 - Edwards-curve Digital Signature Algorithm</h2>
+            
+            <div class="info-box">
+                <h4>📖 Overview</h4>
+                <p>Ed25519 is a modern digital signature algorithm introduced in 2011. It uses the twisted Edwards curve Curve25519 and offers several advantages over ECDSA, including faster performance and resistance to side-channel attacks.</p>
+            </div>
+
+            <h3>Key Generation Process</h3>
+            <p>Ed25519 key generation involves these steps:</p>
+            
+            <div class="progress-container">
+                <div class="progress-step active" id="ed25519-step-1">1</div>
+                <div class="progress-step" id="ed25519-step-2">2</div>
+                <div class="progress-step" id="ed25519-step-3">3</div>
+            </div>
+
+            <div class="step-card">
+                <h4><span class="step-number">1</span>Generate Random Seed</h4>
+                <p>Start with 32 random bytes as the seed. This is your raw private key material.</p>
+                
+                <div class="code-block">
+<span class="comment">// Generate 32 random bytes</span>
+<span class="keyword">const</span> privateKeySeed = <span class="string">crypto.getRandomValues(new Uint8Array(32))</span>;
+                </div>
+            </div>
+
+            <div class="step-card">
+                <h4><span class="step-number">2</span>Hash the Seed</h4>
+                <p>Hash the seed using SHA-512 to get a 64-byte hash. The first 32 bytes are used for scalar multiplication.</p>
+                
+                <div class="code-block">
+<span class="comment">// Hash with SHA-512</span>
+<span class="keyword">const</span> hash = <span class="string">await crypto.subtle.digest('SHA-512', privateKeySeed)</span>;
+<span class="keyword">const</span> scalarBytes = <span class="string">hash.slice(0, 32)</span>;
+
+<span class="comment">// Clamp the scalar (set/clear specific bits)</span>
+scalarBytes[0] &= <span class="number">248</span>;
+scalarBytes[31] &= <span class="number">127</span>;
+scalarBytes[31] |= <span class="number">64</span>;
+                </div>
+            </div>
+
+            <div class="step-card">
+                <h4><span class="step-number">3</span>Scalar Multiplication</h4>
+                <p>Multiply the clamped scalar by the base point B on the Edwards curve to get the public key.</p>
+                
+                <div class="controls">
+                    <button class="btn" id="ed25519-generate-key">🎲 Generate Private Key</button>
+                    <button class="btn btn-secondary" id="ed25519-calculate-pubkey" disabled>✨ Calculate Public Key</button>
+                    <button class="btn" id="ed25519-animate" disabled>▶️ Animate Key Derivation</button>
+                    <button class="btn btn-reset" id="ed25519-reset">🔄 Reset</button>
+                </div>
+                
+                <div class="value-display">
+                    <div class="value-label">Private Key (hex):</div>
+                    <div id="ed25519-private-key">-</div>
+                </div>
+                
+                <div class="value-display">
+                    <div class="value-label">Public Key (hex):</div>
+                    <div id="ed25519-public-key">-</div>
+                </div>
+            </div>
+
+            <h3>Interactive Visualization</h3>
+            <p>Ed25519 uses the twisted Edwards curve equation: <strong>x² + y² = 1 + dx²y²</strong></p>
+            <p>The visualization below shows the scalar multiplication process conceptually.</p>
+            
+            <div class="canvas-container">
+                <canvas id="ed25519-curve-canvas"></canvas>
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #9b59b6;"></div>
+                        <span>Curve (simplified)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #2ecc71;"></div>
+                        <span>Base Point B</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #e74c3c;"></div>
+                        <span>Result Path</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-box success">
+                <h4>✅ Advantages of Ed25519</h4>
+                <ul>
+                    <li><strong>Faster:</strong> More efficient than ECDSA for both signing and verification</li>
+                    <li><strong>Deterministic:</strong> Same message always produces the same signature (no RNG needed during signing)</li>
+                    <li><strong>Side-channel resistant:</strong> Constant-time implementation prevents timing attacks</li>
+                    <li><strong>Smaller signatures:</strong> Fixed 64-byte signatures</li>
+                    <li><strong>Stronger security:</strong> Less susceptible to certain cryptographic attacks</li>
+                </ul>
+            </div>
+
+            <div class="info-box">
+                <h4>🔍 The Curve25519 Equation</h4>
+                <p>Ed25519 uses the twisted Edwards curve over the finite field GF(2²⁵⁵ - 19):</p>
+                <div class="code-block">
+<span class="comment">// Curve equation: x² + y² = 1 + dx²y²</span>
+<span class="keyword">const</span> p = <span class="number">2^255 - 19</span>; <span class="comment">// Prime field</span>
+<span class="keyword">const</span> d = <span class="number">-121665 * inv(121666)</span>; <span class="comment">// Curve parameter</span>
+
+<span class="comment">// Base point B</span>
+<span class="keyword">const</span> B = {
+    x: <span class="number">15112221349535400772501151409588531511454012693041857206046113283949847762202</span>,
+    y: <span class="number">46316835694926478169428394003475163141307993866256225615783033603165251855960</span>
+};
+                </div>
+            </div>
+        </section>
+
+        <!-- Comparison Section -->
+        <section id="comparison" class="section">
+            <h2>ECDSA vs Ed25519 - Performance Comparison</h2>
+            
+            <div class="info-box">
+                <h4>📊 Understanding the Metrics</h4>
+                <p>We compare these algorithms across three key metrics:</p>
+                <ul style="margin-left: 20px; margin-top: 10px;">
+                    <li><strong>Key Generation Speed:</strong> How fast can we create a new key pair?</li>
+                    <li><strong>Signing Speed:</strong> How fast can we sign a message?</li>
+                    <li><strong>Verification Speed:</strong> How fast can we verify a signature?</li>
+                    <li><strong>Signature Size:</strong> How much space does the signature take?</li>
+                </ul>
+            </div>
+
+            <h3>Performance Benchmarks</h3>
+            <p>Click the button below to run simulated benchmarks. These values represent typical performance characteristics based on real-world implementations.</p>
+            
+            <div class="controls">
+                <button class="btn" id="run-benchmarks">🚀 Run Benchmarks</button>
+            </div>
+
+            <div class="benchmark-container">
+                <div class="chart-card">
+                    <h4>Operation Speed (milliseconds)</h4>
+                    <canvas id="performance-chart"></canvas>
+                    <div class="legend" style="margin-top: 20px;">
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #3498db;"></div>
+                            <span>ECDSA</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #2ecc71;"></div>
+                            <span>Ed25519</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <h4>Signature Size</h4>
+                    <canvas id="signature-size-chart"></canvas>
+                </div>
+            </div>
+
+            <h3>Detailed Comparison Table</h3>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Feature</th>
+                        <th>ECDSA (P-256)</th>
+                        <th>Ed25519</th>
+                        <th>Winner</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Key Size</td>
+                        <td>256 bits (32 bytes)</td>
+                        <td>256 bits (32 bytes)</td>
+                        <td>🤝 Tie</td>
+                    </tr>
+                    <tr>
+                        <td>Signature Size</td>
+                        <td>68-72 bytes (variable)</td>
+                        <td>64 bytes (fixed)</td>
+                        <td>🏆 Ed25519</td>
+                    </tr>
+                    <tr>
+                        <td>Key Generation</td>
+                        <td>~1.2 ms</td>
+                        <td>~0.3 ms</td>
+                        <td>🏆 Ed25519 (4x faster)</td>
+                    </tr>
+                    <tr>
+                        <td>Signing Speed</td>
+                        <td>~0.6 ms</td>
+                        <td>~0.12 ms</td>
+                        <td>🏆 Ed25519 (5x faster)</td>
+                    </tr>
+                    <tr>
+                        <td>Verification Speed</td>
+                        <td>~1.3 ms</td>
+                        <td>~0.25 ms</td>
+                        <td>🏆 Ed25519 (5x faster)</td>
+                    </tr>
+                    <tr>
+                        <td>Deterministic</td>
+                        <td>No (requires good RNG)</td>
+                        <td>Yes</td>
+                        <td>🏆 Ed25519</td>
+                    </tr>
+                    <tr>
+                        <td>Side-channel Resistance</td>
+                        <td>Requires careful implementation</td>
+                        <td>Built-in resistance</td>
+                        <td>🏆 Ed25519</td>
+                    </tr>
+                    <tr>
+                        <td>Standardization</td>
+                        <td>NIST FIPS 186-4</td>
+                        <td>RFC 8032</td>
+                        <td>🤝 Both standardized</td>
+                    </tr>
+                    <tr>
+                        <td>Adoption</td>
+                        <td>Bitcoin, Ethereum, TLS, Android</td>
+                        <td>SSH, Signal, OpenBSD, libsodium</td>
+                        <td>🤝 Both widely adopted</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>When to Use Which?</h3>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-top: 20px;">
+                <div class="step-card" style="border-left-color: #3498db;">
+                    <h4>🔵 Choose ECDSA When:</h4>
+                    <ul>
+                        <li>You need compatibility with existing systems (Bitcoin, legacy TLS)</li>
+                        <li>Your platform has hardware acceleration for ECDSA</li>
+                        <li>You're working with NIST-compliant requirements</li>
+                        <li>You need interoperability with older systems</li>
+                    </ul>
+                </div>
+
+                <div class="step-card" style="border-left-color: #2ecc71;">
+                    <h4>🟢 Choose Ed25519 When:</h4>
+                    <ul>
+                        <li>You're building a new system from scratch</li>
+                        <li>Performance is critical (IoT, mobile, high-throughput)</li>
+                        <li>You want deterministic signatures</li>
+                        <li>You need resistance to side-channel attacks</li>
+                        <li>You prefer simpler, safer implementation</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="info-box warning">
+                <h4>⚠️ Benchmark Disclaimer</h4>
+                <p>The benchmarks shown here are simulated for educational purposes. Actual performance varies based on:</p>
+                <ul style="margin-left: 20px; margin-top: 10px;">
+                    <li>Hardware (CPU, dedicated crypto accelerators)</li>
+                    <li>Software implementation quality</li>
+                    <li>Programming language and compiler optimizations</li>
+                    <li>Operating system and runtime environment</li>
+                </ul>
+                <p>For production decisions, always benchmark with your specific use case and environment.</p>
+            </div>
+        </section>
+    </div>
+
+    <script src="js/main.js"></script>
+</body>
+</html>
